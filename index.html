@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+  <!-- Google Tag Manager: lädt nur nach Zustimmung (gleiche Einwilligung wie im Portfolio, gleiche Domain) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    function loadGTM() {
+      if (window.__gtmLoaded) return;
+      window.__gtmLoaded = true;
+      gtag('js', new Date());
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-W425PBH4';
+      document.head.appendChild(s);
+    }
+    try { if (localStorage.getItem('consent') === 'granted') loadGTM(); } catch (e) {}
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bahaettin Sari — Digital Marketing &amp; E-Commerce</title>
@@ -30,6 +45,14 @@
     .btn:hover, .btn:focus-visible { background: var(--ink); }
     footer { font-size: .85rem; }
     footer a { color: var(--muted); }
+    footer button { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+    .cookie { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; max-width: 34rem; margin-left: auto; padding: 1.1rem 1.2rem; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 40px #0002; font-size: .9rem; line-height: 1.5; }
+    .cookie[hidden] { display: none; }
+    .cookie p { margin: 0 0 .9rem; }
+    .cookie b { color: var(--ink); }
+    .cookie .btns { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .cookie button { flex: 1 1 8rem; min-height: 2.75rem; border-radius: 8px; border: 1px solid var(--line); background: #EFEAE2; color: var(--ink); font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+    .cookie button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -38,7 +61,30 @@
     <h1>Bahaettin Sari — Marketing, das <em>sichtbar</em> wirkt.</h1>
     <p>Social-Media-Manager und Performance-Marketer im Raum Frankfurt/Rhein-Main: Social Media, Meta- und Google-Anzeigen, Websites, lokales SEO und E-Commerce.</p>
     <a class="btn" href="/bahaettinsari/">Zum Portfolio →</a>
-    <footer><a href="/bahaettinsari/lebenslauf.html">Lebenslauf</a> · <a href="/bahaettinsari/datenschutz.html">Datenschutz</a></footer>
+    <footer><a href="/bahaettinsari/lebenslauf.html">Lebenslauf</a> · <a href="/bahaettinsari/datenschutz.html">Datenschutz</a> · <button type="button" id="cookie-settings">Cookie-Einstellungen</button></footer>
   </main>
+  <div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie-Einstellungen" hidden>
+    <p><b>Darf ich Statistik-Cookies nutzen?</b> Mit Ihrer Zustimmung lade ich den Google Tag Manager, um zu messen, wie die Seite genutzt wird. Dabei werden Daten an Google übertragen. Ohne Zustimmung wird nichts davon geladen. <a href="/bahaettinsari/datenschutz.html" style="color:inherit;text-decoration:underline">Datenschutz</a></p>
+    <div class="btns">
+      <button type="button" id="cookie-deny">Ablehnen</button>
+      <button type="button" id="cookie-accept">Akzeptieren</button>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // Gleiche Logik wie im Portfolio: Ablehnen und Akzeptieren gleich prominent, Wahl lokal gespeichert.
+      const banner = document.getElementById('cookie-banner');
+      const get = () => { try { return localStorage.getItem('consent'); } catch (e) { return null; } };
+      const set = v => { try { localStorage.setItem('consent', v); } catch (e) {} };
+      if (!get()) banner.hidden = false;
+      document.getElementById('cookie-accept').addEventListener('click', () => { set('granted'); banner.hidden = true; loadGTM(); });
+      document.getElementById('cookie-deny').addEventListener('click', () => {
+        const wasGranted = get() === 'granted';
+        set('denied'); banner.hidden = true;
+        if (wasGranted) location.reload();
+      });
+      document.getElementById('cookie-settings').addEventListener('click', () => { banner.hidden = false; document.getElementById('cookie-deny').focus(); });
+    })();
+  </script>
 </body>
 </html>
