@@ -5,16 +5,21 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    // Auswahl mit Zeitpunkt; gilt 12 Monate. Neuer Schlüssel = neue Abfrage, wenn sich der Einwilligungstext ändert.
+    function consentState() {
+      try { const c = JSON.parse(localStorage.getItem('consent-v2')); return c && Date.now() - c.t < 31536e6 ? c.v : null; } catch (e) { return null; }
+    }
     function loadGTM() {
       if (window.__gtmLoaded) return;
       window.__gtmLoaded = true;
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       gtag('js', new Date());
       const s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-W425PBH4';
       document.head.appendChild(s);
     }
-    try { if (localStorage.getItem('consent') === 'granted') loadGTM(); } catch (e) {}
+    if (consentState() === 'granted') loadGTM();
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,6 +56,12 @@
     .cookie[hidden] { display: none; }
     .cookie p { margin: 0 0 .9rem; }
     .cookie b { color: var(--ink); }
+    .cookie details { margin: 0 0 .9rem; }
+    .cookie { max-height: calc(100vh - 2rem); overflow-y: auto; }
+    .cookie summary { min-height: 1.75rem; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+    .cookie ul { max-height: 34vh; overflow-y: auto; margin: .5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .85rem; }
+    .cookie li { margin-bottom: .35rem; }
+    .cookie p a { color: inherit; text-decoration: underline; }
     .cookie .btns { display: flex; gap: .6rem; flex-wrap: wrap; }
     .cookie button { flex: 1 1 8rem; min-height: 2.75rem; border-radius: 8px; border: 1px solid var(--line); background: #1A1D23; color: var(--ink); font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
     .cookie button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -65,7 +76,20 @@
     <footer><a href="/bahaettinsari/lebenslauf.html">Lebenslauf</a> · <a href="/bahaettinsari/datenschutz.html">Datenschutz</a> · <button type="button" id="cookie-settings">Cookie-Einstellungen</button></footer>
   </main>
   <div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie-Einstellungen" hidden>
-    <p><b>Darf ich Statistik-Cookies nutzen?</b> Mit Ihrer Zustimmung lade ich den Google Tag Manager, um zu messen, wie die Seite genutzt wird. Dabei werden Daten an Google übertragen. Ohne Zustimmung wird nichts davon geladen. <a href="/bahaettinsari/datenschutz.html" style="color:inherit;text-decoration:underline">Datenschutz</a></p>
+    <p><b>Darf ich Statistik-Cookies nutzen?</b> Mit Ihrer Einwilligung lade ich den Google Tag Manager und Google Analytics, um zu verstehen, wie die Seite genutzt wird. Dabei werden Daten an Google übertragen, möglicherweise auch in die USA. Die Einwilligung ist freiwillig und jederzeit über „Cookie-Einstellungen“ am Seitenende widerrufbar. <a href="/bahaettinsari/datenschutz.html">Datenschutzerklärung</a></p>
+    <details>
+      <summary>Worin willige ich ein?</summary>
+      <ul>
+        <li><b>Zweck:</b> Reichweite und Nutzung der Website messen. Keine personalisierte Werbung.</li>
+        <li><b>Daten:</b> aufgerufene Seiten, Klicks, Scrolltiefe, Verweildauer, Herkunftsseite, Gerätetyp, Browser, Region; technisch bedingt die IP-Adresse.</li>
+        <li><b>Cookies:</b> _ga und _ga_9TZMW62MY9, jeweils bis zu 2 Jahre.</li>
+        <li><b>Speicherdauer bei Google Analytics:</b> 2 Monate für Nutzer- und Ereignisdaten.</li>
+        <li><b>Empfänger:</b> Google Ireland Limited; eine Übermittlung an Google LLC (USA) ist möglich.</li>
+        <li><b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG.</li>
+        <li><b>Gültigkeit:</b> 12 Monate, danach frage ich erneut.</li>
+        <li><b>Ohne Einwilligung:</b> Nichts davon wird geladen, die Website funktioniert vollständig.</li>
+      </ul>
+    </details>
     <div class="btns">
       <button type="button" id="cookie-deny">Ablehnen</button>
       <button type="button" id="cookie-accept">Akzeptieren</button>
@@ -75,12 +99,16 @@
     (() => {
       // Gleiche Logik wie im Portfolio: Ablehnen und Akzeptieren gleich prominent, Wahl lokal gespeichert.
       const banner = document.getElementById('cookie-banner');
-      const get = () => { try { return localStorage.getItem('consent'); } catch (e) { return null; } };
-      const set = v => { try { localStorage.setItem('consent', v); } catch (e) {} };
-      if (!get()) banner.hidden = false;
+      const set = v => { try { localStorage.setItem('consent-v2', JSON.stringify({ v, t: Date.now() })); localStorage.removeItem('consent'); } catch (e) {} };
+      // Ohne gültige Einwilligung bleiben keine Analytics-Cookies zurück (Widerruf, Ablauf nach 12 Monaten).
+      if (consentState() !== 'granted') document.cookie.split('; ').forEach(c => {
+        const n = c.split('=')[0];
+        if (/^_ga(_|$)/.test(n)) for (const d of ['', '; domain=' + location.hostname]) document.cookie = n + '=; max-age=0; path=/' + d;
+      });
+      if (!consentState()) banner.hidden = false;
       document.getElementById('cookie-accept').addEventListener('click', () => { set('granted'); banner.hidden = true; loadGTM(); });
       document.getElementById('cookie-deny').addEventListener('click', () => {
-        const wasGranted = get() === 'granted';
+        const wasGranted = consentState() === 'granted';
         set('denied'); banner.hidden = true;
         if (wasGranted) location.reload();
       });
